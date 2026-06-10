@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#173f3a" />
+    <title>长流 - 家庭资金情景推演</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark">长</span>
+        <span>
+          <strong>长流</strong>
+          <small>家庭资金情景推演</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <button class="button button-ghost" id="loadExample">载入示例</button>
+        <button class="button button-primary" id="savePlan">保存方案</button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">FAMILY CASH FLOW LAB</p>
+          <h1>这笔钱，能陪伴家人多久？</h1>
+          <p class="hero-copy">把长期安排变成一张看得懂的现金流地图。所有结果仅基于输入假设进行数学推演。</p>
+        </div>
+        <div class="hero-badge">
+          <span>数据处理</span>
+          <strong>仅保存在本机</strong>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="panel controls">
+          <div class="section-heading">
+            <div>
+              <span class="step">01</span>
+              <h2>基础假设</h2>
+            </div>
+            <button class="text-button" id="resetPlan">重置</button>
+          </div>
+
+          <div class="field-grid">
+            <label class="field field-wide">
+              <span>初始资金</span>
+              <div class="input-with-unit">
+                <input id="principal" type="number" min="0" step="10000" value="5000000" />
+                <em>元</em>
+              </div>
+            </label>
+            <label class="field">
+              <span>开始年月</span>
+              <input id="startMonth" type="month" value="2026-07" />
+            </label>
+            <label class="field">
+              <span>推演年限</span>
+              <div class="input-with-unit">
+                <input id="years" type="number" min="1" max="100" value="50" />
+                <em>年</em>
+              </div>
+            </label>
+            <label class="field">
+              <span>收益计算</span>
+              <select id="interestMode">
+                <option value="compound">复利：收益滚入本金</option>
+                <option value="simple">单利：仅按初始本金计息</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>默认年度递增</span>
+              <div class="input-with-unit">
+                <input id="inflation" type="number" step="0.1" value="3" />
+                <em>%</em>
+              </div>
+            </label>
+          </div>
+
+          <div class="section-heading compact">
+            <div>
+              <span class="step">02</span>
+              <h2>收益情景</h2>
+            </div>
+          </div>
+          <div class="scenario-inputs">
+            <label>
+              <span class="scenario-dot conservative"></span>
+              保守
+              <div class="mini-input"><input id="rateLow" type="number" step="0.1" value="1.5" /><em>%</em></div>
+            </label>
+            <label>
+              <span class="scenario-dot baseline"></span>
+              基准
+              <div class="mini-input"><input id="rateBase" type="number" step="0.1" value="2.5" /><em>%</em></div>
+            </label>
+            <label>
+              <span class="scenario-dot optimistic"></span>
+              乐观
+              <div class="mini-input"><input id="rateHigh" type="number" step="0.1" value="3.5" /><em>%</em></div>
+            </label>
+          </div>
+
+          <div class="section-heading compact">
+            <div>
+              <span class="step">03</span>
+              <h2>家庭成员</h2>
+            </div>
+            <button class="text-button" id="addRecipient">+ 添加</button>
+          </div>
+          <div class="editable-list" id="recipientList"></div>
+
+          <div class="section-heading compact">
+            <div>
+              <span class="step">04</span>
+              <h2>重要事件</h2>
+            </div>
+            <button class="text-button" id="addEvent">+ 添加</button>
+          </div>
+          <div class="editable-list" id="eventList"></div>
+        </aside>
+
+        <section class="results">
+          <div class="result-header">
+            <div>
+              <p class="eyebrow">SCENARIO RESULT</p>
+              <h2>推演结果</h2>
+            </div>
+            <p id="calculationNote">按月复利 · 每年1月调整发放金额</p>
+          </div>
+
+          <div class="summary-cards" id="summaryCards"></div>
+
+          <article class="chart-card">
+            <div class="card-heading">
+              <div>
+                <h3>资金余额走势</h3>
+                <p>拖动参数，结果会即时更新</p>
+              </div>
+              <div class="chart-legend">
+                <span><i class="conservative"></i>保守</span>
+                <span><i class="baseline"></i>基准</span>
+                <span><i class="optimistic"></i>乐观</span>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <svg id="balanceChart" role="img" aria-label="资金余额走势"></svg>
+              <div class="chart-tooltip" id="chartTooltip"></div>
+            </div>
+          </article>
+
+          <div class="detail-grid">
+            <article class="data-card">
+              <div class="card-heading">
+                <div>
+                  <h3>基准情景概览</h3>
+                  <p>按当前输入条件计算</p>
+                </div>
+              </div>
+              <dl class="metrics" id="baseMetrics"></dl>
+            </article>
+            <article class="data-card">
+              <div class="card-heading">
+                <div>
+                  <h3>支出去向</h3>
+                  <p>长期领取与一次性事件</p>
+                </div>
+              </div>
+              <div id="distributionBars" class="distribution-bars"></div>
+            </article>
+          </div>
+
+          <div class="disclaimer">
+            <strong>重要说明</strong>
+            <p>本工具仅根据用户输入的固定假设进行数学推演，不预测市场表现，不推荐任何金融产品，也不构成投资、法律或税务建议。实际结果可能因收益波动、费用、税收和事件变化而显著不同。</p>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <template id="recipientTemplate">
+      <div class="list-card recipient-card">
+        <div class="list-card-top">
+          <input class="item-name recipient-name" value="家庭成员" aria-label="成员名称" />
+          <button class="icon-button remove-item" aria-label="删除">×</button>
+        </div>
+        <div class="list-card-grid">
+          <label><span>每月领取</span><input class="recipient-amount" type="number" min="0" step="100" value="5000" /></label>
+          <label><span>开始于第</span><div class="input-with-unit small"><input class="recipient-start" type="number" min="0" value="0" /><em>年</em></div></label>
+          <label><span>持续</span><div class="input-with-unit small"><input class="recipient-duration" type="number" min="1" value="30" /><em>年</em></div></label>
+          <label><span>每年递增</span><div class="input-with-unit small"><input class="recipient-growth" type="number" step="0.1" value="3" /><em>%</em></div></label>
+        </div>
+      </div>
+    </template>
+
+    <template id="eventTemplate">
+      <div class="list-card event-card">
+        <div class="list-card-top">
+          <input class="item-name event-name" value="重要支出" aria-label="事件名称" />
+          <button class="icon-button remove-item" aria-label="删除">×</button>
+        </div>
+        <div class="list-card-grid event-grid">
+          <label><span>发生时间</span><input class="event-month" type="month" value="2030-09" /></label>
+          <label><span>支出金额</span><input class="event-amount" type="number" min="0" step="1000" value="200000" /></label>
+          <label><span>归属成员</span><input class="event-owner" value="全家" /></label>
+        </div>
+      </div>
+    </template>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
